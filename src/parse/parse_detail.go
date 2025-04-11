@@ -20,7 +20,7 @@ func ServerNameParse(args []string) []string {
 }
 
 func LocationParse(Directive *crossplane.Directive) (string, string, int) {
-	context := Directive.Args[0]
+	context := strings.Join(Directive.Args, " ")
 	var proxyPass string
 	var line int
 	for _, locationDirective := range Directive.Block {

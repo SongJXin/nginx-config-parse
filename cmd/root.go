@@ -12,5 +12,6 @@ func NewRootCmd() *cobra.Command {
 	}
 	cmd.PersistentFlags().StringP("config", "c", "/etc/nginx/nginx.conf", "nginx config path")
 	cmd.AddCommand(NewDisplayCmd())
+	cmd.AddCommand(NewAgentCmd())
 	return cmd
 }
