@@ -1,8 +1,9 @@
 package parse
 
 import (
-	crossplane "github.com/nginxinc/nginx-go-crossplane"
 	"strings"
+
+	crossplane "github.com/nginxinc/nginx-go-crossplane"
 )
 
 func ListenParse(args []string) string {
@@ -30,6 +31,8 @@ func LocationParse(Directive *crossplane.Directive) (string, string, int) {
 			proxyPass, line = AliasParse(locationDirective)
 		} else if locationDirective.Directive == "try_files" {
 			proxyPass, line = TryFilesParse(locationDirective)
+		} else if locationDirective.Directive == "root" {
+			proxyPass, line = RootParse(locationDirective)
 		}
 	}
 	return context, proxyPass, line
@@ -50,6 +53,13 @@ func AliasParse(locationDirective *crossplane.Directive) (string, int) {
 }
 
 func TryFilesParse(locationDirective *crossplane.Directive) (string, int) {
+	if len(locationDirective.Args) > 0 {
+		return strings.Join(locationDirective.Args, " "), locationDirective.Line
+	}
+	return "", 0
+}
+
+func RootParse(locationDirective *crossplane.Directive) (string, int) {
 	if len(locationDirective.Args) > 0 {
 		return strings.Join(locationDirective.Args, " "), locationDirective.Line
 	}
