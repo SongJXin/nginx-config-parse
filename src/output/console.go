@@ -2,16 +2,36 @@ package output
 
 import (
 	"fmt"
-	crossplane "github.com/nginxinc/nginx-go-crossplane"
 	"nginx-config-parse/src/parse"
 	"nginx-config-parse/src/util"
 	"os"
+	"sort"
 	"strings"
 	"text/tabwriter"
+
+	crossplane "github.com/nginxinc/nginx-go-crossplane"
 )
 
-func ConsolePrint(config *crossplane.Payload) {
+func ConsolePrint(config *crossplane.Payload, sortFlage int) {
 	serverConfigs, upstreamConfigs := parse.Parse(config)
+	if sortFlage == 1 {
+		sort.Slice(serverConfigs, func(i, j int) bool {
+			return serverConfigs[i].Location > serverConfigs[j].Location
+		})
+	}
+	if sortFlage == 2 {
+		sort.Slice(serverConfigs, func(i, j int) bool {
+			return serverConfigs[i].ProxyPass > serverConfigs[j].ProxyPass
+		})
+	}
+	if sortFlage == 3 {
+		sort.Slice(serverConfigs, func(i, j int) bool {
+			if serverConfigs[i].ProxyPass == serverConfigs[j].ProxyPass {
+				return serverConfigs[i].Location > serverConfigs[j].Location
+			}
+			return serverConfigs[i].ProxyPass > serverConfigs[j].ProxyPass
+		})
+	}
 	ConsolePrintProxyConfig(serverConfigs)
 	ConsolePrintUpstreamConfig(upstreamConfigs)
 }
